@@ -8,6 +8,7 @@
 - 두음법칙 (력→역, 리→이, 녀→여 …)
 - 턴당 15초 타이머, 글자 수·남은 시간·연속 보너스로 점수 계산
 - 목숨 3개, 힌트 3번, 최고 점수는 localStorage에 저장
+- 금칙어 필터: 비속어, 혐오 표현, 성적인 단어는 컴퓨터가 쓰지도, 힌트로 주지도, 받아 주지도 않음
 
 ## 실행
 ```bash
@@ -23,6 +24,7 @@ public/words.json            단어장 (c: 일반 명사, r: 드문 명사, f: �
 src/lib/hangul.js            초성·중성·종성 분해, 두음법칙
 src/lib/dictionary.js        단어장 로딩(진행률), 첫 글자 색인, 검증
 src/lib/ai.js                컴퓨터 단어 선택, 힌트
+src/lib/blocklist.js         금칙어 목록과 검사
 src/hooks/useWordChainGame.js  게임 상태(useReducer)와 턴·타이머 흐름
 src/components/              ScoreBoard, ChainBoard, ChainRow, TurnPanel, TimerBar, Settings, Overlay
 ```

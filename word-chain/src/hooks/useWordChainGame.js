@@ -2,6 +2,7 @@ import { useEffect, useReducer } from "react";
 import { HANGUL_WORD, allowedStarts, lastChar } from "../lib/hangul";
 import { isWord, loadDictionary } from "../lib/dictionary";
 import { pickOpening, pickReply, suggest } from "../lib/ai";
+import { isBlocked } from "../lib/blocklist";
 
 export const TURN_MS = 15000;
 const MAX_LIVES = 3;
@@ -118,6 +119,7 @@ export function useWordChainGame() {
     if (!HANGUL_WORD.test(word)) error = "완성된 한글 두 글자 이상으로 써 주세요";
     else if (!starts.includes(word[0])) error = `'${starts.join("' 또는 '")}'(으)로 시작해야 해요`;
     else if (usedWords().has(word)) error = "이미 나온 단어예요";
+    else if (isBlocked(word)) error = "게임에서 쓸 수 없는 단어예요";
     else if (!state.allowAny && !isWord(word)) error = "사전에 없는 단어예요";
     if (error) { dispatch({ type: "reject", text: error }); return false; }
     dispatch({ type: "play", word, msLeft: Math.max(0, deadline - performance.now()) });

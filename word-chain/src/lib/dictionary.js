@@ -1,4 +1,5 @@
 import { allowedStarts } from "./hangul";
+import { isBlocked } from "./blocklist";
 
 // Loaded once and never mutated afterwards, so game code can read it directly.
 // words.json: { c: common nouns, r: rarer nouns, f: familiar everyday words }, space-separated.
@@ -22,10 +23,10 @@ function push(map, word) {
 
 function index({ c = "", r = "", f = "" }) {
   const common = new Set();
-  for (const w of c.split(" ")) if (w) common.add(w);
-  for (const w of (f + " " + FALLBACK).split(" ")) if (w.length > 1) { dict.familiar.add(w); common.add(w); }
+  for (const w of c.split(" ")) if (w && !isBlocked(w)) common.add(w);
+  for (const w of (f + " " + FALLBACK).split(" ")) if (w.length > 1 && !isBlocked(w)) { dict.familiar.add(w); common.add(w); }
   for (const w of common) { dict.all.add(w); push(dict.byStartCommon, w); push(dict.byStartAll, w); }
-  for (const w of r.split(" ")) if (w && !dict.all.has(w)) { dict.all.add(w); push(dict.byStartAll, w); }
+  for (const w of r.split(" ")) if (w && !dict.all.has(w) && !isBlocked(w)) { dict.all.add(w); push(dict.byStartAll, w); }
 }
 
 // Fetches words.json with byte progress. Resolves to true if the full list loaded.
