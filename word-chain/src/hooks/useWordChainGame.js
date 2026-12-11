@@ -16,13 +16,12 @@ function readBest() {
   try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; }
 }
 function writeBest(value) {
-  try { localStorage.setItem(BEST_KEY, String(value)); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(BEST_KEY, String(value)); } catch {}
 }
 
-// phase: load → demo → cpu ⇄ me, with "pause" between rounds and "over" at the end
 const initial = {
   phase: "load", loadText: "0%", chain: DEMO_CHAIN, score: 0, best: readBest(),
-  lives: MAX_LIVES, combo: 0, hints: 3, round: 1, level: 1, allowAny: false,
+  lives: MAX_LIVES, combo: 0, hints: 3, round: 1, level: 1,
   deadline: 0, freshRound: true, message: null, lostPrompt: false,
 };
 
@@ -31,7 +30,7 @@ function reducer(s, a) {
     case "progress": return { ...s, loadText: a.text };
     case "loaded": return { ...s, phase: "demo", message: a.ok ? null : { text: "큰 단어장을 못 불러와서 기본 단어만 써요", kind: "bad" } };
     case "newGame":
-      return { ...initial, phase: "cpu", chain: [], best: s.best, level: s.level, allowAny: s.allowAny, freshRound: true };
+      return { ...initial, phase: "cpu", chain: [], best: s.best, level: s.level, freshRound: true };
     case "cpuPlay":
       return { ...s, phase: "me", deadline: a.now + TURN_MS, freshRound: false,
         chain: [...s.chain, { word: a.word, by: "cpu", points: 0, round: s.round }] };
@@ -56,10 +55,10 @@ function reducer(s, a) {
     }
     case "hint": return { ...s, hints: s.hints - 1, combo: 0, message: a.word
       ? { text: `힌트로 '${a.word}'를 넣었어요. 연속 기록은 0으로 돌아가요`, kind: "" }
-      : { text: "줄 수 있는 힌트가 없어요. 사전 밖 단어를 허용해 보세요", kind: "bad" } };
+      : { text: "줄 수 있는 힌트가 없어요", kind: "bad" } };
     case "resume": return { ...s, phase: "cpu" };
-    case "setLevel": return { ...s, level: a.level };
-    case "setAllowAny": return { ...s, allowAny: a.value };
+    case "setLevel": return s.phase === "demo" || s.phase === "over" ? { ...s, level: a.level } : s;
+    case "menu": return { ...initial, phase: "demo", best: s.best, level: s.level };
     default: return s;
   }
 }
@@ -70,7 +69,6 @@ export function useWordChainGame() {
   const last = chain.length ? lastChar(chain[chain.length - 1].word) : "";
   const usedWords = () => new Set(chain.map((r) => r.word));
 
-  // Load the dictionary once.
   useEffect(() => {
     let alive = true;
     loadDictionary((text) => alive && dispatch({ type: "progress", text }))
@@ -78,7 +76,6 @@ export function useWordChainGame() {
     return () => { alive = false; };
   }, []);
 
-  // Computer's turn: think for a moment, then play or give up.
   useEffect(() => {
     if (phase !== "cpu") return;
     const t = setTimeout(() => {
@@ -88,9 +85,8 @@ export function useWordChainGame() {
       else dispatch({ type: "cpuStuck", last });
     }, 600 + Math.random() * 900);
     return () => clearTimeout(t);
-  }, [phase, round, chain.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, round, chain.length]);
 
-  // Player's clock.
   useEffect(() => {
     if (phase !== "me") return;
     const t = setTimeout(
@@ -98,16 +94,14 @@ export function useWordChainGame() {
       Math.max(0, deadline - performance.now()),
     );
     return () => clearTimeout(t);
-  }, [phase, deadline]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, deadline]);
 
-  // Short pause between rounds, then the computer opens the next one.
   useEffect(() => {
     if (phase !== "pause") return;
     const t = setTimeout(() => dispatch({ type: "resume" }), 1400);
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Keep the stored best score in sync.
   useEffect(() => { if (state.best > readBest()) writeBest(state.best); }, [state.best]);
 
   const submit = (raw) => {
@@ -120,7 +114,7 @@ export function useWordChainGame() {
     else if (!starts.includes(word[0])) error = `'${starts.join("' 또는 '")}'(으)로 시작해야 해요`;
     else if (usedWords().has(word)) error = "이미 나온 단어예요";
     else if (isBlocked(word)) error = "게임에서 쓸 수 없는 단어예요";
-    else if (!state.allowAny && !isWord(word)) error = "사전에 없는 단어예요";
+    else if (!isWord(word)) error = "사전에 없는 단어예요";
     if (error) { dispatch({ type: "reject", text: error }); return false; }
     dispatch({ type: "play", word, msLeft: Math.max(0, deadline - performance.now()) });
     return true;
@@ -139,8 +133,8 @@ export function useWordChainGame() {
     state,
     starts: last ? allowedStarts(last) : [],
     newGame: () => dispatch({ type: "newGame" }),
+    toMenu: () => dispatch({ type: "menu" }),
     submit, giveUp, hint,
     setLevel: (level) => dispatch({ type: "setLevel", level }),
-    setAllowAny: (value) => dispatch({ type: "setAllowAny", value }),
   };
 }

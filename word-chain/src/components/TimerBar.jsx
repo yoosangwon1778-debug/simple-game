@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 
-// Draws the remaining time straight to the DOM each frame, so the rest of the app doesn't re-render 60×/s.
 export default function TimerBar({ running, deadline, total }) {
   const barRef = useRef(null);
   const trackRef = useRef(null);

@@ -1,9 +1,3 @@
-/* VOICE 게임: 밝고 매끈한 미래형 앱, 장식보다 또렷함
-   IDEA 크롬 홀로: 은빛 바탕 위 반투명 유리 패널, 글자 칸은 손끝에 눌리는 키캡
-   PICTURE 왼쪽 단어 사슬 판(키캡 칸, 마지막 글자만 색으로 켜짐), 오른쪽 보랏빛 패널 속 이을 글자 타일
-   COLOUR 은빛 #eef1f8~#e3e8f2, 먹 #151a2e, 나=울트라바이올렛 #5b3cff, 컴퓨터=청록 #00a6a6, 경고=#e5484d
-   TYPE Do Hyeon 제목, 숫자, 칸 글자 / IBM Plex Sans KR 본문 (두 벌)
-   LAYOUT 노트북: 왼쪽 판, 오른쪽 이을 글자와 입력 / 폰: 제목, 판, 아래 고정 입력 */
 :root{color-scheme:light;--ink:#151a2e;--soft:#5d6680;--me:#5b3cff;--me-deep:#3a1fd1;--cpu:#00a6a6;--cpu-deep:#00807f;--bad:#d4383d;--glass:#ffffffcc;--line:#d9deeb;--key:#eef1f8;--disp:"Do Hyeon",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body,#root{height:100%}
@@ -82,6 +76,13 @@ label.chk input{width:20px;height:20px;margin:0;accent-color:var(--me)}
 .card{display:grid;gap:12px;justify-items:center;max-width:360px}
 .card h2{font:400 36px/1.1 var(--disp);margin:0}
 .card p{margin:0;color:var(--soft)}
+.card .seg{justify-self:stretch}
+.level-desc{min-height:3.2em;font-size:14px}
+.level-name{color:var(--me)}
+.choice{display:flex;gap:8px}
+.choice .btn{height:48px;min-width:110px}
+.level-now{margin:0;font-size:15px;color:var(--soft)}
+.level-now b{font:400 19px var(--disp);color:var(--me)}
 .big{font:400 72px/1 var(--disp);color:var(--me)}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;padding-bottom:12px}.chain{max-height:46vh}.stats{margin-left:0;gap:18px}.panel{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(#eef0fa00,#eef0fa 18px)}.opts{order:5}}
 @media(max-width:420px){.seal{padding:14px;gap:14px;border-radius:18px}.row .who{width:38px}.cells{gap:3px}.c{border-radius:8px}.btn{padding:0 16px}}

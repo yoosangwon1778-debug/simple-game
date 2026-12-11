@@ -1,4 +1,4 @@
-const CELLS = 8; // one 원고지 line
+const CELLS = 8;
 const WHO = { me: "나", cpu: "컴퓨터" };
 const dictUrl = (w) => `https://stdict.korean.go.kr/search/searchResult.do?pageSize=10&searchKeyword=${encodeURIComponent(w)}`;
 

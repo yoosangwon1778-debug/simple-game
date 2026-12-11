@@ -3,18 +3,16 @@ import TimerBar from "./TimerBar";
 import { TURN_MS } from "../hooks/useWordChainGame";
 
 export default function TurnPanel({ game }) {
-  const { state, starts, submit, giveUp, hint, newGame } = game;
+  const { state, starts, submit, giveUp, hint, toMenu } = game;
   const { phase, deadline, hints, message, rejectCount } = state;
   const [value, setValue] = useState("");
   const inputRef = useRef(null);
   const myTurn = phase === "me";
 
-  // Fresh input and focus at the start of each of my turns.
   useEffect(() => {
     if (myTurn) { setValue(""); inputRef.current?.focus({ preventScroll: true }); }
   }, [myTurn, deadline]);
 
-  // Shake the input on each rejected word.
   useEffect(() => {
     const el = inputRef.current;
     if (!rejectCount || !el) return;
@@ -37,7 +35,7 @@ export default function TurnPanel({ game }) {
   let sub = "컴퓨터가 먼저 시작해요";
   if (phase === "cpu") { title = "컴퓨터가 생각 중…"; sub = ""; }
   if (phase === "pause") { title = "다음 판 준비 중"; sub = "컴퓨터가 새 단어로 시작해요"; }
-  if (phase === "over") { title = "게임이 끝났어요"; sub = "다시 하기를 누르면 새 게임이 시작돼요"; }
+  if (phase === "over") { title = "게임이 끝났어요"; sub = "다시 하기를 누르면 난이도를 다시 고를 수 있어요"; }
   if (myTurn) {
     title = `'${starts[0]}'(으)로 시작하세요`;
     sub = starts[1] ? <>두음법칙으로 <span className="alt">'{starts[1]}'</span>도 돼요</> : "두 글자 이상 명사";
@@ -59,7 +57,7 @@ export default function TurnPanel({ game }) {
       <div className="tools">
         <button className="btn ghost" type="button" onClick={onHint} disabled={!myTurn || hints < 1}>힌트 ({hints})</button>
         <button className="btn ghost" type="button" onClick={giveUp} disabled={!myTurn}>모르겠어요</button>
-        <button className="btn ghost" type="button" onClick={newGame}>새 게임</button>
+        <button className="btn ghost" type="button" onClick={toMenu} disabled={phase === "load" || phase === "demo"}>새 게임</button>
       </div>
     </>
   );
